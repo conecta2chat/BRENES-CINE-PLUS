@@ -1,27 +1,28 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BRENES CINE+</title>
-<script src="/socket.io/socket.io.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10131c;color:white;font-family:Arial,sans-serif}
-header{background:#191f30;padding:22px;text-align:center;border-bottom:3px solid #e5ae38}
-header h1{margin:0;color:#f5c451;font-size:32px}
-header p{margin:8px 0 0;color:#ddd}
+header{background:#191f30;padding:25px;text-align:center;border-bottom:3px solid #e5ae38}
+header h1{margin:0;color:#f5c451;font-size:34px}
+header p{color:#ddd;margin:10px 0}
 main{max-width:1100px;margin:25px auto;padding:15px}
 h2{color:#f5c451}
 .player{background:#000;border-radius:12px;overflow:hidden}
-iframe{width:100%;height:500px;border:0}
+.player iframe{width:100%;height:500px;border:0}
 .chat{background:#1b2233;padding:18px;border-radius:12px;margin-top:25px}
-#messages{height:230px;overflow:auto;background:#101522;padding:12px;border-radius:8px}
+#mensajes{height:230px;overflow:auto;background:#101522;padding:12px;border-radius:8px}
 input,button{padding:12px;border:0;border-radius:7px;margin:5px}
-input{background:#fff;color:#111}
-button{background:#e5ae38;color:#111;font-weight:bold;cursor:pointer}
-#message{width:65%}
-footer{text-align:center;padding:25px;color:#aaa}
+input{background:#fff;color:#222}
+button{background:#e5ae38;color:#171717;font-weight:bold;cursor:pointer}
+#mensaje{width:65%}
+footer{text-align:center;color:#aaa;padding:25px}
+@media(max-width:600px){.player iframe{height:260px}#mensaje{width:55%}}
 </style>
 </head>
 <body>
@@ -30,50 +31,46 @@ footer{text-align:center;padding:25px;color:#aaa}
 <p>Tu cine, tu gente, tus momentos.</p>
 </header>
 <main>
-<h2>🍿 Cine para todos</h2>
+<h2>🍿 Nuestra sala de cine</h2>
 <div class="player">
 <iframe src="https://ok.ru/videoembed/16286480009941?nochat=1"
 allow="autoplay; fullscreen" allowfullscreen></iframe>
 </div>
-
 <section class="chat">
 <h2>💬 Chat en directo</h2>
-<input id="nickname" placeholder="Escribe tu nombre" maxlength="20">
-<div id="messages"></div>
-<div>
-<input id="message" placeholder="Escribe tu mensaje..." maxlength="500">
-<button onclick="sendMessage()">Enviar</button>
+<p>Entra con tu apodo y charla con los demás espectadores.</p>
+<input id="apodo" placeholder="Escribe tu apodo">
+<button onclick="entrar()">Entrar al chat</button>
+<div id="zona" hidden>
+<div id="mensajes"></div>
+<input id="mensaje" placeholder="Escribe un mensaje">
+<button onclick="enviar()">Enviar</button>
 </div>
 </section>
 </main>
-<footer>BRENES CINE+ · Tu cine, tu gente, tus momentos.</footer>
-
+<footer>BRENES CINE+ · Una sala para compartir</footer>
+<script src="/socket.io/socket.io.js"></script>
 <script>
-const socket = io();
-const nickname = document.getElementById("nickname");
-const message = document.getElementById("message");
-const messages = document.getElementById("messages");
-
-function sendMessage(){
- const name = nickname.value.trim();
- const text = message.value.trim();
- if(!name || !text){
-  alert("Escribe tu nombre y tu mensaje.");
-  return;
- }
- socket.emit("chat message",{name,text});
- message.value="";
+let socket;
+let nombre="";
+function entrar(){
+ nombre=document.getElementById("apodo").value.trim();
+ if(!nombre){alert("Escribe tu apodo");return}
+ socket=io();
+ document.getElementById("zona").hidden=false;
+ socket.on("chat message",d=>{
+  const p=document.createElement("p");
+  p.textContent=d.nombre+": "+d.mensaje;
+  document.getElementById("mensajes").appendChild(p);
+ });
 }
-
-socket.on("chat message",data=>{
- const line=document.createElement("p");
- const strong=document.createElement("strong");
- strong.textContent=data.name+": ";
- line.appendChild(strong);
- line.appendChild(document.createTextNode(data.text));
- messages.appendChild(line);
- messages.scrollTop=messages.scrollHeight;
-});
+function enviar(){
+ const campo=document.getElementById("mensaje");
+ const mensaje=campo.value.trim();
+ if(!mensaje||!socket)return;
+ socket.emit("chat message",{nombre,mensaje});
+ campo.value="";
+}
 </script>
 </body>
 </html>
