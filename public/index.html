@@ -16,11 +16,14 @@ h2{color:#f5c451}
 .player{background:#000;border-radius:12px;overflow:hidden}
 .player iframe{width:100%;height:500px;border:0}
 .chat{background:#1b2233;padding:18px;border-radius:12px;margin-top:25px}
-#mensajes{height:230px;overflow:auto;background:#101522;padding:12px;border-radius:8px}
+#mensajes{height:260px;overflow:auto;background:#101522;padding:12px;border-radius:8px}
+#conectados{background:#101522;padding:12px;border-radius:8px;margin:12px 0}
 input,button{padding:12px;border:0;border-radius:7px;margin:5px}
 input{background:#fff;color:#222}
 button{background:#e5ae38;color:#171717;font-weight:bold;cursor:pointer}
 #mensaje{width:65%}
+.emojis button{font-size:22px;padding:7px}
+.estado{color:#7ee6a1}
 footer{text-align:center;color:#aaa;padding:25px}
 @media(max-width:600px){.player iframe{height:260px}#mensaje{width:55%}}
 </style>
@@ -30,45 +33,102 @@ footer{text-align:center;color:#aaa;padding:25px}
 <h1>🎬 BRENES CINE+</h1>
 <p>Tu cine, tu gente, tus momentos.</p>
 </header>
+
 <main>
 <h2>🍿 Nuestra sala de cine</h2>
 <div class="player">
 <iframe src="https://ok.ru/videoembed/16286480009941?nochat=1"
 allow="autoplay; fullscreen" allowfullscreen></iframe>
 </div>
+
 <section class="chat">
 <h2>💬 Chat en directo</h2>
-<p>Entra con tu apodo y charla con los demás espectadores.</p>
-<input id="apodo" placeholder="Escribe tu apodo">
-<button onclick="entrar()">Entrar al chat</button>
+<p>Entra sin registrarte. Elige tu apodo y un emoji.</p>
+
+<div id="entrada">
+<input id="apodo" maxlength="20" placeholder="Escribe tu apodo">
+<div class="emojis" id="selector">
+<button type="button" onclick="elegir('😀')">😀</button>
+<button type="button" onclick="elegir('😎')">😎</button>
+<button type="button" onclick="elegir('🍿')">🍿</button>
+<button type="button" onclick="elegir('❤️')">❤️</button>
+<button type="button" onclick="elegir('😂')">😂</button>
+<button type="button" onclick="elegir('🎬')">🎬</button>
+</div>
+<p id="elegido">Tu emoji: 😀</p>
+<button onclick="entrar()">🚀 Entrar al cine y al chat</button>
+</div>
+
 <div id="zona" hidden>
+<p class="estado">🟢 Estás dentro de BRENES CINE+</p>
+<h3>👥 Espectadores conectados</h3>
+<div id="conectados">Esperando espectadores...</div>
 <div id="mensajes"></div>
-<input id="mensaje" placeholder="Escribe un mensaje">
-<button onclick="enviar()">Enviar</button>
+<div class="emojis">
+<button onclick="poner('😀')">😀</button>
+<button onclick="poner('😂')">😂</button>
+<button onclick="poner('❤️')">❤️</button>
+<button onclick="poner('👏')">👏</button>
+<button onclick="poner('🍿')">🍿</button>
+<button onclick="poner('🎬')">🎬</button>
+</div>
+<input id="mensaje" maxlength="500" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter')enviar()">
+<button onclick="enviar()">Enviar 💬</button>
 </div>
 </section>
 </main>
-<footer>BRENES CINE+ · Una sala para compartir</footer>
+
+<footer>BRENES CINE+ · Una sala para compartir 🍿</footer>
+
 <script src="/socket.io/socket.io.js"></script>
 <script>
 let socket;
 let nombre="";
+let emoji="😀";
+
+function elegir(valor){
+ emoji=valor;
+ document.getElementById("elegido").textContent="Tu emoji: "+emoji;
+}
+
+function poner(valor){
+ const campo=document.getElementById("mensaje");
+ campo.value+=valor;
+ campo.focus();
+}
+
 function entrar(){
  nombre=document.getElementById("apodo").value.trim();
  if(!nombre){alert("Escribe tu apodo");return}
+ if(nombre.length>20){alert("Máximo 20 caracteres");return}
+
  socket=io();
+ socket.emit("join",{nombre,emoji});
+
+ document.getElementById("entrada").hidden=true;
  document.getElementById("zona").hidden=false;
+
  socket.on("chat message",d=>{
   const p=document.createElement("p");
-  p.textContent=d.nombre+": "+d.mensaje;
+  p.textContent=d.emoji+" "+d.nombre+": "+d.mensaje;
   document.getElementById("mensajes").appendChild(p);
+  document.getElementById("mensajes").scrollTop=
+   document.getElementById("mensajes").scrollHeight;
+ });
+
+ socket.on("users",lista=>{
+  const zona=document.getElementById("conectados");
+  zona.textContent=lista.length
+   ? lista.map(u=>u.emoji+" "+u.nombre).join(" · ")
+   : "No hay espectadores conectados";
  });
 }
+
 function enviar(){
  const campo=document.getElementById("mensaje");
  const mensaje=campo.value.trim();
  if(!mensaje||!socket)return;
- socket.emit("chat message",{nombre,mensaje});
+ socket.emit("chat message",{nombre,emoji,mensaje});
  campo.value="";
 }
 </script>
