@@ -7,120 +7,219 @@
 <title>BRENES CINE+</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10131c;color:white;font-family:Arial,sans-serif}
-header{background:#191f30;padding:25px;text-align:center;border-bottom:3px solid #e5ae38}
-header h1{margin:0;color:#f5c451;font-size:34px}
-header p{color:#ddd;margin:10px 0}
-main{max-width:1100px;margin:25px auto;padding:15px}
-h2{color:#f5c451}
-.player{background:#000;border-radius:12px;overflow:hidden}
-.player iframe{width:100%;height:500px;border:0}
-.chat{background:#1b2233;padding:18px;border-radius:12px;margin-top:25px}
-#mensajes{height:260px;overflow:auto;background:#101522;padding:12px;border-radius:8px}
-#conectados{background:#101522;padding:12px;border-radius:8px;margin:12px 0}
-input,button{padding:12px;border:0;border-radius:7px;margin:5px}
-input{background:#fff;color:#222}
-button{background:#e5ae38;color:#171717;font-weight:bold;cursor:pointer}
-#mensaje{width:65%}
-.emojis button{font-size:22px;padding:7px}
-.estado{color:#7ee6a1}
-footer{text-align:center;color:#aaa;padding:25px}
-@media(max-width:600px){.player iframe{height:260px}#mensaje{width:55%}}
+body{margin:0;background:#080e1a;color:#fff;font-family:Arial,sans-serif}
+header{
+ min-height:170px;padding:25px 15px;text-align:center;
+ background:radial-gradient(ellipse at center,#39405a,#101629 65%,#080e1a);
+ border-bottom:3px solid #e8b63e;
+}
+header h1{margin:12px 0;color:#ffcf61;font-size:clamp(32px,5vw,58px);text-shadow:2px 3px 8px #000}
+header p{font-size:20px;font-style:italic;margin:5px}
+main{max-width:1600px;margin:20px auto;padding:0 16px}
+.layout{display:grid;grid-template-columns:1.65fr 1fr;gap:14px}
+.panel{
+ background:linear-gradient(145deg,#172238,#0c1424);
+ border:2px solid #dcae3f;border-radius:20px;padding:14px;
+ box-shadow:0 0 15px #0008;
+}
+h2{color:#ffca55;margin:5px 0 14px;font-size:25px}
+.player{position:relative;background:#000;border-radius:12px;overflow:hidden}
+.player iframe{width:100%;height:500px;border:0;display:block}
+.chat-panel{display:flex;flex-direction:column;min-height:600px}
+.chat-columns{display:grid;grid-template-columns:1.6fr .9fr;gap:8px;flex:1}
+.messages,.users{
+ background:#0b1425;border:1px solid #c99e42;
+ border-radius:14px;padding:10px;min-height:250px;
+}
+#mensajes{height:290px;overflow-y:auto}
+.message{background:#19263c;border-radius:10px;padding:9px;margin:7px 0;overflow-wrap:anywhere}
+.message strong{color:#ffcf61}
+.message small{color:#aab6c9;margin-left:7px}
+.users h3{margin:3px 0 12px;border-bottom:1px solid #6d7482;padding-bottom:10px}
+.user{padding:7px 0;font-weight:bold;overflow-wrap:anywhere}
+.dot{color:#35df63;margin-right:6px}
+.send{display:flex;gap:7px;margin-top:12px}
+input{min-width:0;background:#f3f5fa;color:#172033;border:0;border-radius:11px;padding:14px;font-size:16px}
+#mensaje{flex:1}
+button{border:0;border-radius:10px;background:linear-gradient(#ffdc70,#e49d16);color:#171717;font-size:17px;font-weight:bold;padding:12px 18px;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+.emoji-bar{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.emoji-bar button{padding:7px 10px;font-size:21px;background:#15243a;color:white;border:1px solid #68748a}
+footer{text-align:center;padding:25px;color:#d9dce5}
+.welcome{
+ position:fixed;inset:0;background:#000a;z-index:10;
+ display:flex;align-items:center;justify-content:center;padding:15px;
+}
+.welcome-card{
+ width:min(480px,100%);background:linear-gradient(145deg,#142238,#07101e);
+ border:3px solid #e9b638;border-radius:24px;padding:25px;
+ text-align:center;box-shadow:0 0 30px #000;
+}
+.welcome-card h2{font-size:30px;line-height:1.15}
+.welcome-card p{font-size:18px;line-height:1.4}
+#apodo{width:100%;margin:12px 0}
+.choices{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:12px 0 18px}
+.choices button{background:#14243a;color:white;border:1px solid #65748c;padding:9px;font-size:24px}
+.choices button.selected{border:2px solid #ffca55;background:#34415a}
+#entrar{width:100%;font-size:19px}
+#zona{display:none}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ .chat-panel{min-height:520px}
+ .player iframe{height:360px}
+}
+@media(max-width:520px){
+ main{padding:0 8px}
+ .panel{padding:10px}
+ .chat-columns{grid-template-columns:1fr}
+ .messages,.users{min-height:auto}
+ #mensajes{height:220px}
+ .player iframe{height:260px}
+ header{min-height:130px}
+}
 </style>
 </head>
 <body>
+
 <header>
-<h1>🎬 BRENES CINE+</h1>
-<p>Tu cine, tu gente, tus momentos.</p>
+ <h1>🎬 BRENES CINE+</h1>
+ <p>Tu cine, tu gente, tus momentos.</p>
+ <div style="font-size:25px;margin-top:12px">🎞️ 🍿 🎟️</div>
 </header>
 
 <main>
-<h2>🍿 Nuestra sala de cine</h2>
-<div class="player">
-<iframe src="https://ok.ru/videoembed/16286480009941?nochat=1"
-allow="autoplay; fullscreen" allowfullscreen></iframe>
-</div>
+ <div class="layout">
 
-<section class="chat">
-<h2>💬 Chat en directo</h2>
-<p>Entra sin registrarte. Elige tu apodo y un emoji.</p>
+  <section class="panel">
+   <h2>🍿 Nuestra sala de cine</h2>
+   <div class="player">
+    <iframe src="https://ok.ru/videoembed/16286480009941?nochat=1"
+     allow="autoplay; fullscreen" allowfullscreen></iframe>
+   </div>
+  </section>
 
-<div id="entrada">
-<input id="apodo" maxlength="20" placeholder="Escribe tu apodo">
-<div class="emojis" id="selector">
-<button type="button" onclick="elegir('😀')">😀</button>
-<button type="button" onclick="elegir('😎')">😎</button>
-<button type="button" onclick="elegir('🍿')">🍿</button>
-<button type="button" onclick="elegir('❤️')">❤️</button>
-<button type="button" onclick="elegir('😂')">😂</button>
-<button type="button" onclick="elegir('🎬')">🎬</button>
-</div>
-<p id="elegido">Tu emoji: 😀</p>
-<button onclick="entrar()">🚀 Entrar al cine y al chat</button>
-</div>
+  <section class="panel chat-panel">
+   <h2>💬 Chat en directo</h2>
 
-<div id="zona" hidden>
-<p class="estado">🟢 Estás dentro de BRENES CINE+</p>
-<h3>👥 Espectadores conectados</h3>
-<div id="conectados">Esperando espectadores...</div>
-<div id="mensajes"></div>
-<div class="emojis">
-<button onclick="poner('😀')">😀</button>
-<button onclick="poner('😂')">😂</button>
-<button onclick="poner('❤️')">❤️</button>
-<button onclick="poner('👏')">👏</button>
-<button onclick="poner('🍿')">🍿</button>
-<button onclick="poner('🎬')">🎬</button>
-</div>
-<input id="mensaje" maxlength="500" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter')enviar()">
-<button onclick="enviar()">Enviar 💬</button>
-</div>
-</section>
+   <div class="chat-columns">
+    <div class="messages">
+     <div id="mensajes"></div>
+    </div>
+    <div class="users">
+     <h3>🟢 Conectados (<span id="total">0</span>)</h3>
+     <div id="usuarios"></div>
+    </div>
+   </div>
+
+   <div id="zona">
+    <div class="send">
+     <input id="mensaje" maxlength="500" placeholder="Escribe tu mensaje...">
+     <button id="enviar">➤</button>
+    </div>
+    <div class="emoji-bar">
+     <button type="button" data-emoji="😀">😀</button>
+     <button type="button" data-emoji="😂">😂</button>
+     <button type="button" data-emoji="😍">😍</button>
+     <button type="button" data-emoji="👍">👍</button>
+     <button type="button" data-emoji="👏">👏</button>
+     <button type="button" data-emoji="❤️">❤️</button>
+     <button type="button" data-emoji="⭐">⭐</button>
+     <button type="button" data-emoji="🍿">🍿</button>
+     <button type="button" data-emoji="🎬">🎬</button>
+     <button type="button" data-emoji="🎵">🎵</button>
+    </div>
+   </div>
+  </section>
+ </div>
 </main>
 
-<footer>BRENES CINE+ · Una sala para compartir 🍿</footer>
+<footer>🎬 BRENES CINE+ · Una sala para compartir</footer>
+
+<div class="welcome" id="bienvenida">
+ <div class="welcome-card">
+  <div style="font-size:48px">👥</div>
+  <h2>¡Bienvenido a<br>BRENES CINE+! 🎬</h2>
+  <p>Elige tu apodo y un emoji para unirte al cine y al chat.</p>
+  <input id="apodo" maxlength="20" placeholder="👤 Escribe tu apodo...">
+  <p>Elige tu emoji:</p>
+  <div class="choices">
+   <button type="button" class="selected" data-emoji="😀">😀</button>
+   <button type="button" data-emoji="😎">😎</button>
+   <button type="button" data-emoji="❤️">❤️</button>
+   <button type="button" data-emoji="⭐">⭐</button>
+   <button type="button" data-emoji="🎬">🎬</button>
+   <button type="button" data-emoji="🍿">🍿</button>
+   <button type="button" data-emoji="🎮">🎮</button>
+   <button type="button" data-emoji="🎵">🎵</button>
+  </div>
+  <button id="entrar">▶ Entrar al cine y al chat</button>
+ </div>
+</div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
-let socket;
-let nombre="";
-let emoji="😀";
+let socket=null;
+let miEmoji="😀";
+let conectado=false;
 
-function elegir(valor){
- emoji=valor;
- document.getElementById("elegido").textContent="Tu emoji: "+emoji;
-}
+document.querySelectorAll(".choices button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll(".choices button").forEach(x=>x.classList.remove("selected"));
+  b.classList.add("selected");
+  miEmoji=b.dataset.emoji;
+ });
+});
 
-function poner(valor){
- const campo=document.getElementById("mensaje");
- campo.value+=valor;
- campo.focus();
-}
+document.querySelectorAll(".emoji-bar button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  const campo=document.getElementById("mensaje");
+  campo.value+=b.dataset.emoji;
+  campo.focus();
+ });
+});
 
 function entrar(){
- nombre=document.getElementById("apodo").value.trim();
- if(!nombre){alert("Escribe tu apodo");return}
- if(nombre.length>20){alert("Máximo 20 caracteres");return}
+ if(conectado)return;
+ const nombre=document.getElementById("apodo").value.trim();
+ if(!nombre){alert("Escribe tu apodo para entrar.");return}
 
  socket=io();
- socket.emit("join",{nombre,emoji});
-
- document.getElementById("entrada").hidden=true;
- document.getElementById("zona").hidden=false;
-
- socket.on("chat message",d=>{
-  const p=document.createElement("p");
-  p.textContent=d.emoji+" "+d.nombre+": "+d.mensaje;
-  document.getElementById("mensajes").appendChild(p);
-  document.getElementById("mensajes").scrollTop=
-   document.getElementById("mensajes").scrollHeight;
+ socket.on("connect",()=>{
+  socket.emit("join",{nombre,emoji:miEmoji});
+  conectado=true;
+  document.getElementById("bienvenida").style.display="none";
+  document.getElementById("zona").style.display="block";
  });
-
+ socket.on("connect_error",()=>{
+  alert("No se pudo conectar al chat. Inténtalo de nuevo.");
+ });
  socket.on("users",lista=>{
-  const zona=document.getElementById("conectados");
-  zona.textContent=lista.length
-   ? lista.map(u=>u.emoji+" "+u.nombre).join(" · ")
-   : "No hay espectadores conectados";
+  document.getElementById("total").textContent=lista.length;
+  const contenedor=document.getElementById("usuarios");
+  contenedor.replaceChildren();
+  lista.forEach(u=>{
+   const div=document.createElement("div");
+   div.className="user";
+   const punto=document.createElement("span");
+   punto.className="dot";
+   punto.textContent="●";
+   div.appendChild(punto);
+   div.appendChild(document.createTextNode(" "+(u.emoji||"😀")+" "+u.nombre));
+   contenedor.appendChild(div);
+  });
+ });
+ socket.on("chat message",d=>{
+  const p=document.createElement("div");
+  p.className="message";
+  const strong=document.createElement("strong");
+  strong.textContent=(d.emoji||"😀")+" "+d.nombre;
+  const msg=document.createElement("div");
+  msg.textContent=d.mensaje;
+  p.appendChild(strong);
+  p.appendChild(msg);
+  const caja=document.getElementById("mensajes");
+  caja.appendChild(p);
+  caja.scrollTop=caja.scrollHeight;
  });
 }
 
@@ -128,9 +227,19 @@ function enviar(){
  const campo=document.getElementById("mensaje");
  const mensaje=campo.value.trim();
  if(!mensaje||!socket)return;
- socket.emit("chat message",{nombre,emoji,mensaje});
+ socket.emit("chat message",{mensaje});
  campo.value="";
+ campo.focus();
 }
+
+document.getElementById("entrar").addEventListener("click",entrar);
+document.getElementById("enviar").addEventListener("click",enviar);
+document.getElementById("mensaje").addEventListener("keydown",e=>{
+ if(e.key==="Enter")enviar();
+});
+document.getElementById("apodo").addEventListener("keydown",e=>{
+ if(e.key==="Enter")entrar();
+});
 </script>
 </body>
 </html>
